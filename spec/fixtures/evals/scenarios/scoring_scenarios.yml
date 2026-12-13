@@ -24,8 +24,17 @@ scenarios:
   - name: "a dropped bad-date event, with sam still matching"
     predicted: [{ <<: *pub, start_date: "2026-13-28" }, *sam]
     tp_fp_fn: [1, 1, 1]
-  - name: "predictions returned with json fencing"
+  - name: predictions returned with json fencing
     raw: "```json\n{\"events\":[{\"start_date\":\"2026-11-24\",\"end_date\":\"2026-11-27\",\"status\":\"occurred\"},{\"start_date\":\"2025-05\",\"end_date\":null,\"status\":\"ongoing\"}]}\n```"
     tp_fp_fn: [2, 0, 0]
     fence_counter: 1
+  - name: Two identical predictions against one expected event
+    predicted: [*pub, *pub, *sam]
+    tp_fp_fn: [2, 1, 0]
+  - name: A Date expected value matching a day precision string
+    expected:
+      - { start_date: 2026-11-24, end_date: 2026-11-27, status: occurred }
+      - *sam
+    predicted: [*pub, *sam]
+    tp_fp_fn: [2, 0, 0]
 

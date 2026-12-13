@@ -4,11 +4,12 @@ require "rails_helper"
 
 RSpec.describe "eval events" do
   scenarios_path = Rails.root.join("spec/fixtures/evals/scenarios/scoring_scenarios.yml")
-  data = YAML.safe_load_file(scenarios_path, aliases: true)
-  expected = data.fetch("expected")
+  data = YAML.safe_load_file(scenarios_path, permitted_classes: [ Date ], aliases: true)
+  default_expected = data.fetch("expected")
 
   data.fetch("scenarios").each do |scenario|
     it scenario.fetch("name") do
+      expected = scenario.fetch("expected", default_expected)
       result = if scenario.key?("raw")
         Eval::Scorer.call(expected: expected, raw: scenario.fetch("raw"))
       else
