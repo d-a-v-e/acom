@@ -11,16 +11,29 @@ module Llm
 
     DEFAULT_BASE_URL = "http://127.0.0.1:11434"
     DEFAULT_MODEL = "qwen2.5:14b"
+    DEFAULT_TEMPERATURE = 0.2
+    DEFAULT_SEED = 1
+
+    attr_reader :temperature, :seed
 
     def initialize(base_url: ENV.fetch("ACOM_LLM_BASE_URL", DEFAULT_BASE_URL),
-                   model: ENV.fetch("ACOM_LLM_MODEL", DEFAULT_MODEL))
+                   model: ENV.fetch("ACOM_LLM_MODEL", DEFAULT_MODEL),
+                   temperature: nil,
+                   seed: nil)
       @base_url = base_url
       @model = model
+      @temperature = temperature.nil? ? ENV.fetch("ACOM_LLM_TEMPERATURE", DEFAULT_TEMPERATURE).to_f : temperature.to_f
+      @seed = seed.nil? ? DEFAULT_SEED : seed.to_i
     end
 
     def complete(prompt:)
       uri = URI.join(@base_url.end_with?("/") ? @base_url : "#{@base_url}/", "api/generate")
-      payload = { model: @model, prompt: prompt, stream: false }
+      payload = {
+        model: @model,
+        prompt: prompt,
+        stream: false,
+        options: { temperature: @temperature, seed: @seed }
+      }
 
       status, body = post_json(uri, payload)
       unless status.between?(200, 299)

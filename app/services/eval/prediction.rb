@@ -4,7 +4,7 @@ require "json"
 
 module Eval
   class Prediction
-    Result = Data.define(:events, :dropped, :fence_counter)
+    Result = Data.define(:events, :dropped, :dropped_events, :fence_counter, :parsed)
 
     def self.parse(raw)
       new(raw).parse
@@ -23,28 +23,40 @@ module Eval
       parsed = JSON.parse(text)
       events = parsed.is_a?(Hash) ? parsed["events"] : nil
       unless events.is_a?(Array)
-        return Result.new(events: [], dropped: 0, fence_counter: fence_counter)
+        return Result.new(events: [], dropped: 0, dropped_events: [], fence_counter: fence_counter, parsed: false)
       end
 
       result = from_events(events)
-      Result.new(events: result.events, dropped: result.dropped, fence_counter: fence_counter)
+      Result.new(
+        events: result.events,
+        dropped: result.dropped,
+        dropped_events: result.dropped_events,
+        fence_counter: fence_counter,
+        parsed: true
+      )
     rescue JSON::ParserError
-      Result.new(events: [], dropped: 0, fence_counter: fence_counter || 0)
+      Result.new(events: [], dropped: 0, dropped_events: [], fence_counter: fence_counter || 0, parsed: false)
     end
 
     def from_events(events)
       kept = []
-      dropped = 0
+      dropped_events = []
 
       Array(events).each do |event|
         if valid_event?(event)
           kept << event
         else
-          dropped += 1
+          dropped_events << event
         end
       end
 
-      Result.new(events: kept, dropped: dropped, fence_counter: 0)
+      Result.new(
+        events: kept,
+        dropped: dropped_events.size,
+        dropped_events: dropped_events,
+        fence_counter: 0,
+        parsed: true
+      )
     end
 
     private

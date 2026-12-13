@@ -2,7 +2,10 @@
 
 module Eval
   class Scorer
-    Result = Data.define(:tp, :fp, :fn, :precision, :recall, :f1, :fence_counter)
+    Result = Data.define(
+      :tp, :fp, :fn, :precision, :recall, :f1, :fence_counter, :parsed,
+      :false_positives, :false_negatives
+    )
 
     def self.call(expected:, predicted: nil, raw: nil)
       new(expected: expected, predicted: predicted, raw: raw).call
@@ -21,7 +24,8 @@ module Eval
         Prediction.from_events(@predicted)
       end
 
-      tp, fp, fn = count(parsed.events, @expected)
+      tp, fp, fn, false_positives, false_negatives = count(parsed.events, @expected)
+      false_positives.concat(parsed.dropped_events)
       fp += parsed.dropped
 
       precision = metric_precision(tp, fp)
@@ -35,7 +39,10 @@ module Eval
         precision: precision,
         recall: recall,
         f1: f1,
-        fence_counter: parsed.fence_counter
+        fence_counter: parsed.fence_counter,
+        parsed: parsed.parsed,
+        false_positives: false_positives,
+        false_negatives: false_negatives
       )
     end
 
@@ -44,6 +51,7 @@ module Eval
     def count(predicted, expected)
       used_expected = {}
       tp = 0
+      false_positives = []
 
       predicted.each do |prediction|
         index = expected.each_index.find do |i|
@@ -53,12 +61,15 @@ module Eval
         if index
           used_expected[index] = true
           tp += 1
+        else
+          false_positives << prediction
         end
       end
 
+      false_negatives = expected.each_index.reject { |i| used_expected[i] }.map { |i| expected[i] }
       fp = predicted.size - tp
       fn = expected.size - tp
-      [ tp, fp, fn ]
+      [ tp, fp, fn, false_positives, false_negatives ]
     end
 
     def metric_precision(tp, fp)
