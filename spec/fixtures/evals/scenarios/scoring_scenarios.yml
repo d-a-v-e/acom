@@ -1,0 +1,31 @@
+pub: &pub { start_date: "2026-11-24", end_date: "2026-11-27", status: occurred }
+sam: &sam { start_date: "2025-05",    end_date: null,         status: ongoing }
+
+expected: [*pub, *sam]
+
+scenarios:
+  - name: perfect
+    predicted: [*pub, *sam]
+    tp_fp_fn: [2, 0, 0]
+  - name: start lost precision
+    predicted: [{ <<: *pub, start_date: "2026-11" }, *sam]
+    tp_fp_fn: [1, 1, 1]
+  - name: wrong status
+    predicted: [*pub, { <<: *sam, status: occurred }]
+    tp_fp_fn: [1, 1, 1]
+  - name: unparseable output
+    raw: "sorry, I can't"
+    tp_fp_fn: [0, 0, 2]
+    precision: null
+    f1: null
+  - name: "closing sams open end, with the pub still matching"
+    predicted: [*pub, { <<: *sam, end_date: "2026-11-27" }]
+    tp_fp_fn: [1, 1, 1]
+  - name: "a dropped bad-date event, with sam still matching"
+    predicted: [{ <<: *pub, start_date: "2026-13-28" }, *sam]
+    tp_fp_fn: [1, 1, 1]
+  - name: "predictions returned with json fencing"
+    raw: "```json\n{\"events\":[{\"start_date\":\"2026-11-24\",\"end_date\":\"2026-11-27\",\"status\":\"occurred\"},{\"start_date\":\"2025-05\",\"end_date\":null,\"status\":\"ongoing\"}]}\n```"
+    tp_fp_fn: [2, 0, 0]
+    fence_counter: 1
+
