@@ -1,26 +1,57 @@
-<!-- prompt_version: extract_events_v0 -->
-
 # Instructions
+
+## Intro
 
 Read the journal entry given and scan it for events.
 
-## Do
-
-Events can be:
-- in the past and already complete [occurred]
-- in the past and still ongoing [ongoing]
-- in the future and not yet happened [planned]
-
 The user's personal private journal may have grammatical and spelling mistakes.
+
 The user may have fuzzy memories and may not be able to remember the exact dates of events — do not make up dates.
-It is fine to scope by year or month if the text is not clear on an exact date.
-Use the journal's entry date to anchor from, not the current date, for example "in 2 weeks time" or "last weekend" or "6 months ago" etc.
 
-## Don't
+## What counts as an event
 
-Don't extract life phases or eras (school, uni, living in a place, "that whole period after...") unless the text also names a concrete event inside them.
-Ignore pseudo events like "i miss travelling" or "i miss seeing friends" as they are not concrete events.
-Ignore other people's events as they are not the user's events unless the user is involved in the event.
+### Recall
+
+Include past events mentioned in passing or as a reference point (e.g. 'the last time we met was at X').
+
+Hedged recall ('maybe', 'about', 'I think') is still an event.
+
+If no date can be inferred for a passing mention, even to the year, omit it.
+
+### Don't
+
+Do not extract life phases or eras (school, uni, living in a place, "that whole period after…") unless the text also names a concrete event inside them.
+
+Do not include a general era as an event; an ongoing undertaking with a stated or implied start (a job, a business, a project) is an event.
+
+Do not include pseudo-events like "i miss travelling" or "i miss seeing friends" as they are not concrete events.
+
+Do not include other people's events as they are not the user's events unless the user took part or it's a major event in their own life (e.g. a family death).
+
+Do not include hypotheticals, regrets and counterfactuals ('if I'd…', 'I wish…', 'should have…').
+
+## Dates
+
+If the whole event falls within a single date at the precision the text gives (a day, a month or a year), use that date for both start and end.
+
+For 'X ago' or 'for X', subtract from the written date and keep the precision of the unit: months give YYYY-MM, years give YYYY. For example, with an entry date of 2026-03-10 and a text of "2 years ago", the start date should be 2024 and the end date should be 2024. If open-ended, for example, written on 2025-09-10, "going for about 6 months" → start 2025-03, end null, status ongoing.
+
+If a relative reference could fall in either of two months (or years), use the earlier of the two for start_date and the later for end_date.
+
+An anniversary points to the original event; date that event, not the anniversary.
+
+An event the entry describes as just happening ('went to the pub') with no time reference happened on the written date. This doesn't apply to events mentioned only as a reference point.
+
+## Fields
+
+- `start_date` / `end_date`: incomplete dates allowed as strings — `YYYY`, `YYYY-MM`, or `YYYY-MM-DD`. Match the precision the text supports; do not invent a day or month.
+- `end_date` is null only when status is `ongoing`.
+- `start_date` and `end_date` give the period the event falls within.
+- `status`: one of `occurred`, `planned`, `ongoing`. Events can be:
+  - in the past and already complete [occurred]
+  - in the past and still ongoing [ongoing]
+  - in the future and not yet happened [planned]
+- `summary`: one short sentence describing what happened or will happen.
 
 # Entry
 
@@ -34,22 +65,31 @@ Return a single JSON object only — no markdown fences, no commentary.
 
 Shape:
 
-```json
 {
   "events": [
     {
-      "start_date": "YYYY-MM-DD",
-      "end_date": "YYYY-MM-DD",
+      "start_date": "2026-05-03",
+      "end_date": "2026-05-03",
       "status": "occurred",
-      "summary": "one short sentence"
+      "summary": "went golfing"
+    },
+    {
+      "start_date": "2024-07",
+      "end_date": null,
+      "status": "ongoing",
+      "summary": "began ketogenic diet"
+    },
+    {
+      "start_date": "2026-01",
+      "end_date": "2026-02",
+      "status": "occurred",
+      "summary": "sorted out my taxes"
+    },
+    {
+      "start_date": "2027-09",
+      "end_date": "2027-09",
+      "status": "planned",
+      "summary": "moving to a new flat"
     }
   ]
 }
-```
-
-Field rules:
-
-- `start_date` / `end_date`: incomplete dates allowed as strings — `YYYY`, `YYYY-MM`, or `YYYY-MM-DD`. Match the precision the text supports; do not invent a day or month.
-- `end_date` may be `null` when the span is still open.
-- `status`: one of `occurred`, `planned`, `ongoing`.
-- `summary`: one short sentence describing what happened or will happen.

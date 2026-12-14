@@ -1,0 +1,13 @@
+run_id,predicted_vs_expected,cause
+20261214T161712Z-af25fad,"{""predicted"":{""start_date"":""2024-05"",""end_date"":""2024-05"",""status"":""occurred"",""summary"":""trip to Budapest with friends""},""expected"":null}",
+20261214T161712Z-af25fad,"{""predicted"":{""start_date"":""2024"",""end_date"":""2024"",""status"":""occurred"",""summary"":""mother's death anniversary""},""expected"":null}",
+20261214T161712Z-af25fad,"{""predicted"":{""start_date"":""2025-07"",""end_date"":null,""status"":""ongoing"",""summary"":""business venture with Sam""},""expected"":null}",
+20261214T161712Z-af25fad,"{""predicted"":null,""expected"":{""summary"":""Trip to Budapest with friends"",""start_date"":""2019"",""end_date"":""2019"",""status"":""occurred""}}",
+20261214T161712Z-af25fad,"{""predicted"":null,""expected"":{""summary"":""Mum passed away"",""start_date"":""2023-11"",""end_date"":""2023-12"",""status"":""occurred""}}",
+20261214T161712Z-af25fad,"{""predicted"":null,""expected"":{""summary"":""Business collaboration with Sam, about 18 months in and feeling tiring"",""start_date"":""2025-05"",""end_date"":null,""status"":""ongoing""}}",
+20261214T162825Z-af25fad,"{""predicted"":{""start_date"":""2024-05"",""end_date"":""2024-05"",""status"":""occurred"",""summary"":""trip to Budapest with friends""},""expected"":null}",
+20261214T162825Z-af25fad,"{""predicted"":{""start_date"":""2024"",""end_date"":""2024"",""status"":""occurred"",""summary"":""mother's death anniversary""},""expected"":null}",
+20261214T162825Z-af25fad,"{""predicted"":{""start_date"":""2025-07"",""end_date"":null,""status"":""ongoing"",""summary"":""business venture with Sam""},""expected"":null}",
+20261214T162825Z-af25fad,"{""predicted"":null,""expected"":{""summary"":""Trip to Budapest with friends"",""start_date"":""2019"",""end_date"":""2019"",""status"":""occurred""}}",
+20261214T162825Z-af25fad,"{""predicted"":null,""expected"":{""summary"":""Mum passed away"",""start_date"":""2023-11"",""end_date"":""2023-12"",""status"":""occurred""}}",
+20261214T162825Z-af25fad,"{""predicted"":null,""expected"":{""summary"":""Business collaboration with Sam, about 18 months in and feeling tiring"",""start_date"":""2025-05"",""end_date"":null,""status"":""ongoing""}}",
