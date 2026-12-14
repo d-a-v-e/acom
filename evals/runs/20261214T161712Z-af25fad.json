@@ -1,0 +1,106 @@
+{
+  "run_id": "20261214T161712Z-af25fad",
+  "timestamp": "2026-12-14T16:17:12Z",
+  "git": {
+    "sha": "af25fadc2149a81ee62da7d50fc00ba45156dc9e",
+    "dirty": true
+  },
+  "model": "qwen2.5:14b",
+  "temperature": 0.2,
+  "seed": 1,
+  "prompt": {
+    "path": "config/prompts/extract_events.md",
+    "sha256": "f2e483ad6d19eb8d8b4e5af2845ff5399d9be09908678245869f4c4488815e06",
+    "text": "# Instructions\n\n## Intro\n\nRead the journal entry given and scan it for events.\n\nThe user's personal private journal may have grammatical and spelling mistakes.\n\nThe user may have fuzzy memories and may not be able to remember the exact dates of events — do not make up dates.\n\n## What counts as an event\n\n### Recall\n\nInclude past events mentioned in passing or as a reference point (e.g. 'the last time we met was at X').\n\nHedged recall ('maybe', 'about', 'I think') is still an event.\n\nIf no date can be inferred for a passing mention, even to the year, omit it.\n\n### Don't\n\nDo not extract life phases or eras (school, uni, living in a place, \"that whole period after…\") unless the text also names a concrete event inside them.\n\nDo not include a general era as an event; an ongoing undertaking with a stated or implied start (a job, a business, a project) is an event.\n\nDo not include pseudo-events like \"i miss travelling\" or \"i miss seeing friends\" as they are not concrete events.\n\nDo not include other people's events as they are not the user's events unless the user took part or it's a major event in their own life (e.g. a family death).\n\nDo not include hypotheticals, regrets and counterfactuals ('if I'd…', 'I wish…', 'should have…').\n\n## Dates\n\nIf the whole event falls within a single date at the precision the text gives (a day, a month or a year), use that date for both start and end.\n\nFor 'X ago' or 'for X', subtract from the written date and keep the precision of the unit: months give YYYY-MM, years give YYYY. For example, with an entry date of 2026-03-10 and a text of \"2 years ago\", the start date should be 2024 and the end date should be 2024. If open-ended, for example, written on 2025-09-10, \"going for about 6 months\" → start 2025-03, end null, status ongoing.\n\nIf a relative reference could fall in either of two months (or years), use the earlier of the two for start_date and the later for end_date.\n\nAn anniversary points to the original event; date that event, not the anniversary.\n\nAn event the entry describes as just happening ('went to the pub') with no time reference happened on the written date. This doesn't apply to events mentioned only as a reference point.\n\n## Fields\n\n- `start_date` / `end_date`: incomplete dates allowed as strings — `YYYY`, `YYYY-MM`, or `YYYY-MM-DD`. Match the precision the text supports; do not invent a day or month.\n- `end_date` is null only when status is `ongoing`.\n- `start_date` and `end_date` give the period the event falls within.\n- `status`: one of `occurred`, `planned`, `ongoing`. Events can be:\n  - in the past and already complete [occurred]\n  - in the past and still ongoing [ongoing]\n  - in the future and not yet happened [planned]\n- `summary`: one short sentence describing what happened or will happen.\n\n# Entry\n\nWritten on: {{written_on}}\n\n{{body}}\n\n# Output format\n\nReturn a single JSON object only — no markdown fences, no commentary.\n\nShape:\n\n{\n  \"events\": [\n    {\n      \"start_date\": \"2026-05-03\",\n      \"end_date\": \"2026-05-03\",\n      \"status\": \"occurred\",\n      \"summary\": \"went golfing\"\n    },\n    {\n      \"start_date\": \"2024-07\",\n      \"end_date\": null,\n      \"status\": \"ongoing\",\n      \"summary\": \"began ketogenic diet\"\n    },\n    {\n      \"start_date\": \"2026-01\",\n      \"end_date\": \"2026-02\",\n      \"status\": \"occurred\",\n      \"summary\": \"sorted out my taxes\"\n    },\n    {\n      \"start_date\": \"2027-09\",\n      \"end_date\": \"2027-09\",\n      \"status\": \"planned\",\n      \"summary\": \"moving to a new flat\"\n    }\n  ]\n}\n"
+  },
+  "fixture": {
+    "id": "entry_001",
+    "path": "spec/fixtures/evals/entry_001.yml",
+    "sha256": "da56db3c057fa63e3f93e5a1ce6ba374390419adc4846db41ecf7c8d16463735",
+    "text": "# Synthetic entry plus the events a correct extraction should return.\n# Invented life only: no real people, places or events from private writing.\n#\n# Labelling rules (expected events follow these):\n#\n# What counts\n# - Include past events mentioned in passing or as a reference point.\n#   Hedged recall (\"maybe\", \"about\", \"I think\") still counts.\n# - An ongoing undertaking with a stated or implied start (job, business,\n#   project) is an event; a life phase or era is not, unless the text names\n#   a concrete event inside it.\n# - Exclude pseudo-events (\"I miss travelling\"), hypotheticals, regrets and\n#   counterfactuals (\"if I'd…\", \"I wish…\").\n# - Exclude other people's events unless the user took part or it's a major\n#   event in their own life (e.g. a family death).\n# - Omit a reference-point event if no date can be inferred, even to the year.\n#\n# Dates\n# - Dates are periods: start_date / end_date, as strings YYYY | YYYY-MM | YYYY-MM-DD.\n#   start_date and end_date give the period the event falls within.\n# - Match the precision the text supports; don't invent a day or month.\n# - If the whole event falls within a single date at that precision,\n#   start_date and end_date are the same.\n# - end_date is null only when status is ongoing.\n# - \"X ago\" / \"for X\": subtract from written_on and keep the unit's precision\n#   (months give YYYY-MM, years give YYYY).\n# - If a relative reference could fall in either of two months (or years),\n#   start_date is the earlier and end_date the later, at that precision.\n#   Hedged amounts (\"maybe 7 years\") keep the unit's precision; don't add detail.\n# - An anniversary dates the original event, not the anniversary.\n# - An event the entry describes as just happening, with no time reference,\n#   happened on written_on.\n#\n# Fields\n# - status: occurred | planned | ongoing\n# - summary: free text, not scored.\n\nid: entry_001\nwritten_on: 2026-11-27\nsource: journal\n\nbody: |\n  Went to my local pub to meet with some friends I've not seen for a long time (maybe 7 years?)\n  we last were together during the trip to Budapest. I miss travelling and seeing friends.\n  we had a good time but i felt like we've drifted apart. one has kids, the other has completely changed\n  their career. they seem happier for it but it sounds like a dificult life for both of them. maybe If I'd stuck with\n  my dream of being a vet and gone to medical school instead caring for mum things woud have been different.\n  its the aniversary of her death next week. can't believe its been 3 years already...\n  I've got the trip to rome with my husband to look forward to at least. June 2027 can't come soon enough.\n  The business thing with Sam has been going about 18 months now. Still ticking over but it's starting to feel tiring.\n\nexpected:\n  events:\n    - summary: \"Met old friends at the local pub\"\n      start_date: 2026-11-27\n      end_date: 2026-11-27\n      status: occurred\n    - summary: \"Trip to Budapest with friends\"\n      start_date: \"2019\"\n      end_date: \"2019\"\n      status: occurred\n    - summary: \"Mum passed away\"\n      start_date: \"2023-11\"\n      end_date: \"2023-12\"\n      status: occurred\n    - summary: \"Trip to Rome with husband\"\n      start_date: \"2027-06\"\n      end_date: \"2027-06\"\n      status: planned\n    - summary: \"Business collaboration with Sam, about 18 months in and feeling tiring\"\n      start_date: \"2025-05\"\n      end_date: null\n      status: ongoing\n"
+  },
+  "scorer_sha256": "2b752fe369d912599fd45079c1db8fb71151716e02126135c3793849e81595b2",
+  "raw_output": "{\n  \"events\": [\n    {\n      \"start_date\": \"2026-11-27\",\n      \"end_date\": \"2026-11-27\",\n      \"status\": \"occurred\",\n      \"summary\": \"met with friends at the local pub\"\n    },\n    {\n      \"start_date\": \"2024-05\",\n      \"end_date\": \"2024-05\",\n      \"status\": \"occurred\",\n      \"summary\": \"trip to Budapest with friends\"\n    },\n    {\n      \"start_date\": \"2024\",\n      \"end_date\": \"2024\",\n      \"status\": \"occurred\",\n      \"summary\": \"mother's death anniversary\"\n    },\n    {\n      \"start_date\": \"2027-06\",\n      \"end_date\": \"2027-06\",\n      \"status\": \"planned\",\n      \"summary\": \"trip to Rome with husband\"\n    },\n    {\n      \"start_date\": \"2025-07\",\n      \"end_date\": null,\n      \"status\": \"ongoing\",\n      \"summary\": \"business venture with Sam\"\n    }\n  ]\n}",
+  "recovered_events": [
+    {
+      "start_date": "2026-11-27",
+      "end_date": "2026-11-27",
+      "status": "occurred",
+      "summary": "met with friends at the local pub"
+    },
+    {
+      "start_date": "2024-05",
+      "end_date": "2024-05",
+      "status": "occurred",
+      "summary": "trip to Budapest with friends"
+    },
+    {
+      "start_date": "2024",
+      "end_date": "2024",
+      "status": "occurred",
+      "summary": "mother's death anniversary"
+    },
+    {
+      "start_date": "2027-06",
+      "end_date": "2027-06",
+      "status": "planned",
+      "summary": "trip to Rome with husband"
+    },
+    {
+      "start_date": "2025-07",
+      "end_date": null,
+      "status": "ongoing",
+      "summary": "business venture with Sam"
+    }
+  ],
+  "scores": {
+    "tp": 2,
+    "fp": 3,
+    "fn": 3,
+    "precision": 0.4,
+    "recall": 0.4,
+    "f1": 0.4000000000000001,
+    "fence_count": 0,
+    "parsed": true
+  },
+  "false_positives": [
+    {
+      "start_date": "2024-05",
+      "end_date": "2024-05",
+      "status": "occurred",
+      "summary": "trip to Budapest with friends"
+    },
+    {
+      "start_date": "2024",
+      "end_date": "2024",
+      "status": "occurred",
+      "summary": "mother's death anniversary"
+    },
+    {
+      "start_date": "2025-07",
+      "end_date": null,
+      "status": "ongoing",
+      "summary": "business venture with Sam"
+    }
+  ],
+  "false_negatives": [
+    {
+      "summary": "Trip to Budapest with friends",
+      "start_date": "2019",
+      "end_date": "2019",
+      "status": "occurred"
+    },
+    {
+      "summary": "Mum passed away",
+      "start_date": "2023-11",
+      "end_date": "2023-12",
+      "status": "occurred"
+    },
+    {
+      "summary": "Business collaboration with Sam, about 18 months in and feeling tiring",
+      "start_date": "2025-05",
+      "end_date": null,
+      "status": "ongoing"
+    }
+  ]
+}
