@@ -1,11 +1,39 @@
-# Sitting 2: one synthetic entry + the events you'd expect from it.
-# Invented life only — no real people, places or events from private writing.
+# Synthetic entry plus the events a correct extraction should return.
+# Invented life only: no real people, places or events from private writing.
 #
-# Event dates are periods: start_date / end_date.
-# Incomplete dates are allowed as strings: YYYY | YYYY-MM | YYYY-MM-DD.
-# Match the precision the text supports — don't invent a day or month.
-# status: occurred | planned | ongoing
-# end_date may be null when the span is still open.
+# Labelling rules (expected events follow these):
+#
+# What counts
+# - Include past events mentioned in passing or as a reference point.
+#   Hedged recall ("maybe", "about", "I think") still counts.
+# - An ongoing undertaking with a stated or implied start (job, business,
+#   project) is an event; a life phase or era is not, unless the text names
+#   a concrete event inside it.
+# - Exclude pseudo-events ("I miss travelling"), hypotheticals, regrets and
+#   counterfactuals ("if I'd…", "I wish…").
+# - Exclude other people's events unless the user took part or it's a major
+#   event in their own life (e.g. a family death).
+# - Omit a reference-point event if no date can be inferred, even to the year.
+#
+# Dates
+# - Dates are periods: start_date / end_date, as strings YYYY | YYYY-MM | YYYY-MM-DD.
+#   start_date and end_date give the period the event falls within.
+# - Match the precision the text supports; don't invent a day or month.
+# - If the whole event falls within a single date at that precision,
+#   start_date and end_date are the same.
+# - end_date is null only when status is ongoing.
+# - "X ago" / "for X": subtract from written_on and keep the unit's precision
+#   (months give YYYY-MM, years give YYYY).
+# - If a relative reference could fall in either of two months (or years),
+#   start_date is the earlier and end_date the later, at that precision.
+#   Hedged amounts ("maybe 7 years") keep the unit's precision; don't add detail.
+# - An anniversary dates the original event, not the anniversary.
+# - An event the entry describes as just happening, with no time reference,
+#   happened on written_on.
+#
+# Fields
+# - status: occurred | planned | ongoing
+# - summary: free text, not scored.
 
 id: entry_001
 written_on: 2026-11-27
@@ -32,7 +60,7 @@ expected:
       end_date: "2019"
       status: occurred
     - summary: "Mum passed away"
-      start_date: "2023-12"
+      start_date: "2023-11"
       end_date: "2023-12"
       status: occurred
     - summary: "Trip to Rome with husband"
