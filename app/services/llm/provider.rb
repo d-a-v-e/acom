@@ -14,7 +14,7 @@ module Llm
     DEFAULT_TEMPERATURE = 0.2
     DEFAULT_SEED = 1
 
-    attr_reader :temperature, :seed
+    attr_reader :model, :temperature, :seed
 
     def initialize(base_url: ENV.fetch("ACOM_LLM_BASE_URL", DEFAULT_BASE_URL),
                    model: ENV.fetch("ACOM_LLM_MODEL", DEFAULT_MODEL),

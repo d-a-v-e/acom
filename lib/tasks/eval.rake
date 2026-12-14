@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "digest"
-
 namespace :eval do
   desc "Score extracted events for a synthetic fixture (default: entry_001)"
   task :events, [ :fixture_id ] => :environment do |_task, args|
@@ -25,30 +23,26 @@ namespace :eval do
     puts "f1=#{result.f1.nil? ? "blank" : result.f1}"
     puts "fence_counter=#{result.fence_counter}"
 
-    timestamp = Time.now.utc.iso8601
-    git_sha = Dir.chdir(Rails.root) { `git rev-parse HEAD`.strip }
-    run_id = "#{timestamp}-#{git_sha[0, 7]}"
-    prompt_hash = Digest::SHA256.file(Rails.root.join("config/prompts/extract_events.md")).hexdigest
+    provider = Llm::Provider.new
+    git_sha, git_dirty = Dir.chdir(Rails.root) do
+      sha = `git rev-parse HEAD`.strip
+      dirty = !`git status --porcelain`.empty?
+      [ sha, dirty ]
+    end
 
-    EvalRunLog.new.append(
-      run: {
-        "run_id" => run_id,
-        "timestamp" => timestamp,
-        "git_sha" => git_sha,
-        "model" => ENV.fetch("ACOM_LLM_MODEL", Llm::Provider::DEFAULT_MODEL),
-        "prompt_hash" => prompt_hash,
-        "temperature" => Llm::Provider.new.temperature,
-        "seed" => Llm::Provider.new.seed,
-        "tp" => result.tp,
-        "fp" => result.fp,
-        "fn" => result.fn,
-        "precision" => result.precision,
-        "recall" => result.recall,
-        "f1" => result.f1,
-        "fence_count" => result.fence_counter,
-        "parsed" => result.parsed
-      },
-      failures: EvalRunLog.failure_rows(run_id, result)
+    EvalRunLog.new.record(
+      at: Time.now.utc,
+      git_sha: git_sha,
+      git_dirty: git_dirty,
+      model: provider.model,
+      temperature: provider.temperature,
+      seed: provider.seed,
+      prompt_path: Rails.root.join("config/prompts/extract_events.md"),
+      fixture_id: fixture_id,
+      fixture_path: path,
+      raw_output: raw,
+      recovered_events: parsed.events,
+      result: result
     )
   end
 end
