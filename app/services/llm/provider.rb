@@ -14,7 +14,7 @@ module Llm
     DEFAULT_TEMPERATURE = 0.2
     DEFAULT_SEED = 1
 
-    attr_reader :model, :temperature, :seed
+    attr_reader :model, :temperature, :seed, :thinking
 
     def initialize(base_url: ENV.fetch("ACOM_LLM_BASE_URL", DEFAULT_BASE_URL),
                    model: ENV.fetch("ACOM_LLM_MODEL", DEFAULT_MODEL),
@@ -24,6 +24,7 @@ module Llm
       @model = model
       @temperature = temperature.nil? ? ENV.fetch("ACOM_LLM_TEMPERATURE", DEFAULT_TEMPERATURE).to_f : temperature.to_f
       @seed = seed.nil? ? DEFAULT_SEED : seed.to_i
+      @thinking = nil
     end
 
     def complete(prompt:)
@@ -44,6 +45,8 @@ module Llm
       text = parsed["response"]
       raise Error, "LLM response missing 'response' field" if text.nil?
 
+      # Kept off the scored string. The eval task prints it and the run snapshot stores it.
+      @thinking = parsed["thinking"]
       text
     rescue Errno::ECONNREFUSED, SocketError, Timeout::Error => e
       raise Error, "LLM unreachable at #{@base_url}: #{e.message}"

@@ -3,6 +3,9 @@
 # Mark the database schema as having been generated.
 db/schema.rb linguist-generated
 
+# Eval snapshots keep the prompt, fixture, raw output and thinking. Collapse them in GitHub diffs.
+evals/runs/*.json linguist-generated=true
+
 # Mark any vendored files as having been vendored.
 vendor/* linguist-vendored
 config/credentials/*.yml.enc diff=rails_credentials

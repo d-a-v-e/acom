@@ -18,6 +18,17 @@ RSpec.describe Llm::Provider do
       end
 
       expect(provider.complete(prompt: "hello")).to eq('{"events":[]}')
+      expect(provider.thinking).to be_nil
+    end
+
+    it "keeps thinking off the returned text" do
+      provider = described_class.new
+      allow(provider).to receive(:post_json).and_return(
+        [ 200, { "response" => '{"events":[]}', "thinking" => "subtract three years", "done" => true }.to_json ]
+      )
+
+      expect(provider.complete(prompt: "hello")).to eq('{"events":[]}')
+      expect(provider.thinking).to eq("subtract three years")
     end
 
     it "sends an overridden temperature" do
