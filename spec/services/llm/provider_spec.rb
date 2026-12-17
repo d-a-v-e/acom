@@ -9,7 +9,7 @@ RSpec.describe Llm::Provider do
       allow(provider).to receive(:post_json) do |uri, payload|
         expect(uri.to_s).to eq("http://127.0.0.1:11434/api/generate")
         expect(payload).to eq(
-          model: "qwen2.5:14b",
+          model: "qwen3.8:27b",
           prompt: "hello",
           stream: false,
           options: { temperature: 0.2, seed: 1 }

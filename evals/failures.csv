@@ -30,5 +30,6 @@ run_id,predicted_vs_expected,cause
 20261217T172420Z-23ee3b5,"{""predicted"":{""start_date"":""2023-12"",""end_date"":""2023-12"",""status"":""occurred"",""summary"":""mum died""},""expected"":null}",still trouble with spans; next week placed entirely in December
 20261217T172420Z-23ee3b5,"{""predicted"":null,""expected"":{""summary"":""Mum passed away"",""start_date"":""2023-11"",""end_date"":""2023-12"",""status"":""occurred""}}",still trouble with spans; next week placed entirely in December
 
-20261217T173317Z-23ee3b5,"{""predicted"":{""start_date"":""2023-11-30"",""end_date"":""2023-12-06"",""status"":""occurred"",""summary"":""death of mum, whose anniversary falls next week""},""expected"":null}",
-20261217T173317Z-23ee3b5,"{""predicted"":null,""expected"":{""summary"":""Mum passed away"",""start_date"":""2023-11"",""end_date"":""2023-12"",""status"":""occurred""}}",
+20261217T173317Z-23ee3b5,"{""predicted"":{""start_date"":""2023-11-30"",""end_date"":""2023-12-06"",""status"":""occurred"",""summary"":""death of mum, whose anniversary falls next week""},""expected"":null}",missing the span phrasing
+20261217T173317Z-23ee3b5,"{""predicted"":null,""expected"":{""summary"":""Mum passed away"",""start_date"":""2023-11"",""end_date"":""2023-12"",""status"":""occurred""}}",missing the span phrasing
+

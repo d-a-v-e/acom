@@ -10,7 +10,7 @@ module Llm
     Error = Class.new(StandardError)
 
     DEFAULT_BASE_URL = "http://127.0.0.1:11434"
-    DEFAULT_MODEL = "qwen2.5:14b"
+    DEFAULT_MODEL = "qwen3.8:27b"
     DEFAULT_TEMPERATURE = 0.2
     DEFAULT_SEED = 1
 
