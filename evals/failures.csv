@@ -11,3 +11,25 @@ run_id,predicted_vs_expected,cause
 20261214T162825Z-af25fad,"{""predicted"":null,""expected"":{""summary"":""Trip to Budapest with friends"",""start_date"":""2019"",""end_date"":""2019"",""status"":""occurred""}}",
 20261214T162825Z-af25fad,"{""predicted"":null,""expected"":{""summary"":""Mum passed away"",""start_date"":""2023-11"",""end_date"":""2023-12"",""status"":""occurred""}}",
 20261214T162825Z-af25fad,"{""predicted"":null,""expected"":{""summary"":""Business collaboration with Sam, about 18 months in and feeling tiring"",""start_date"":""2025-05"",""end_date"":null,""status"":""ongoing""}}",
+20261216T220321Z-23ee3b5,"{""predicted"":{""start_date"":""2023-12"",""end_date"":""2023-12"",""status"":""occurred"",""summary"":""Death of the user's mum, three years ago""},""expected"":null}",ambiguous boundary
+20261216T220321Z-23ee3b5,"{""predicted"":null,""expected"":{""summary"":""Mum passed away"",""start_date"":""2023-11"",""end_date"":""2023-12"",""status"":""occurred""}}",ambiguous boundary
+20261216T220543Z-23ee3b5,"{""predicted"":{""start_date"":""2023-12"",""end_date"":""2023-12"",""status"":""occurred"",""summary"":""Mum's death, three years before the anniversary mentioned in the entry""},""expected"":null}",ambiguous boundary
+20261216T220543Z-23ee3b5,"{""predicted"":null,""expected"":{""summary"":""Mum passed away"",""start_date"":""2023-11"",""end_date"":""2023-12"",""status"":""occurred""}}",ambiguous boundary
+20261216T221331Z-23ee3b5,"{""predicted"":{""start_date"":""2023"",""end_date"":""2023"",""status"":""occurred"",""summary"":""Mum's death""},""expected"":null}",lost precision
+20261216T221331Z-23ee3b5,"{""predicted"":null,""expected"":{""summary"":""Mum passed away"",""start_date"":""2023-11"",""end_date"":""2023-12"",""status"":""occurred""}}",lost precision
+
+20261217T170122Z-23ee3b5,"{""predicted"":{""start_date"":""2023"",""end_date"":""2023"",""status"":""occurred"",""summary"":""Mum's death, three years ago""},""expected"":null}",lost precision; changed span phrasing ignored
+20261217T170122Z-23ee3b5,"{""predicted"":null,""expected"":{""summary"":""Mum passed away"",""start_date"":""2023-11"",""end_date"":""2023-12"",""status"":""occurred""}}",lost precision; changed span phrasing ignored
+
+20261217T170522Z-23ee3b5,"{""predicted"":{""start_date"":""2023"",""end_date"":""2023"",""status"":""occurred"",""summary"":""Death of mum""},""expected"":null}",lost precision; changed span phrasing ignored; month and two-month span ignored
+20261217T170522Z-23ee3b5,"{""predicted"":null,""expected"":{""summary"":""Mum passed away"",""start_date"":""2023-11"",""end_date"":""2023-12"",""status"":""occurred""}}",lost precision; changed span phrasing ignored; month and two-month span ignored
+
+20261217T171324Z-23ee3b5,"{""predicted"":{""start_date"":""2023-12"",""end_date"":""2023-12"",""status"":""occurred"",""summary"":""Death of mum""},""expected"":null}",still trouble with spans; back to more granular dating
+20261217T171324Z-23ee3b5,"{""predicted"":null,""expected"":{""summary"":""Mum passed away"",""start_date"":""2023-11"",""end_date"":""2023-12"",""status"":""occurred""}}",still trouble with spans; back to more granular dating
+
+20261217T172420Z-23ee3b5,"{""predicted"":{""start_date"":""2023-12"",""end_date"":""2023-12"",""status"":""occurred"",""summary"":""mum died""},""expected"":null}",still trouble with spans; next week placed entirely in December
+20261217T172420Z-23ee3b5,"{""predicted"":null,""expected"":{""summary"":""Mum passed away"",""start_date"":""2023-11"",""end_date"":""2023-12"",""status"":""occurred""}}",still trouble with spans; next week placed entirely in December
+
+20261217T173317Z-23ee3b5,"{""predicted"":{""start_date"":""2023-11-30"",""end_date"":""2023-12-06"",""status"":""occurred"",""summary"":""death of mum, whose anniversary falls next week""},""expected"":null}",missing the span phrasing
+20261217T173317Z-23ee3b5,"{""predicted"":null,""expected"":{""summary"":""Mum passed away"",""start_date"":""2023-11"",""end_date"":""2023-12"",""status"":""occurred""}}",missing the span phrasing
+

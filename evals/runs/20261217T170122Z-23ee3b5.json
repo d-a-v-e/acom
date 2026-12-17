@@ -1,0 +1,83 @@
+{
+  "run_id": "20261217T170122Z-23ee3b5",
+  "timestamp": "2026-12-17T17:01:22Z",
+  "git": {
+    "sha": "23ee3b50d128b33e0e5c7d664a278c0c5a0dc8a9",
+    "dirty": true
+  },
+  "model": "qwen3.8:27b",
+  "temperature": 0.2,
+  "seed": 1,
+  "prompt": {
+    "path": "config/prompts/extract_events.md",
+    "sha256": "efe319f76598e1717e4cebf5d5a23acca4cbd89e7a0091dea92a84cc9884274d",
+    "text": "# Instructions\n\n## Intro\n\nRead the journal entry given and scan it for events.\n\nThe user's personal private journal may have grammatical and spelling mistakes.\n\nThe user may have fuzzy memories and may not be able to remember the exact dates of events — do not make up dates.\n\n## What counts as an event\n\n### Recall\n\nInclude past events mentioned in passing or as a reference point (e.g. 'the last time we met was at X').\n\nHedged recall ('maybe', 'about', 'I think') is still an event.\n\nIf no date can be inferred for a passing mention, even to the year, omit it.\n\n### Don't\n\nDo not extract life phases or eras (school, uni, living in a place, \"that whole period after…\") unless the text also names a concrete event inside them.\n\nDo not include a general era as an event; an ongoing undertaking with a stated or implied start (a job, a business, a project) is an event.\n\nDo not include pseudo-events like \"i miss travelling\" or \"i miss seeing friends\" as they are not concrete events.\n\nDo not include other people's events as they are not the user's events unless the user took part or it's a major event in their own life (e.g. a family death).\n\nDo not include hypotheticals, regrets and counterfactuals ('if I'd…', 'I wish…', 'should have…').\n\n## Dates\n\nIf the whole event falls within a single date at the precision the text gives (a day, a month or a year), use that date for both start and end.\n\nFor 'X ago' or 'for X', subtract from the written date and keep the precision of the unit: months give YYYY-MM, years give YYYY. For example, with an entry date of 2026-03-10 and a text of \"2 years ago\", the start date should be 2024 and the end date should be 2024. If open-ended, for example, written on 2025-09-10, \"going for about 6 months\" → start 2025-03, end null, status ongoing.\n\nA phrase such as \"next week\" is a span, not a single day. If that span crosses a month boundary, start_date and end_date are the two months it covers.\n\nAn anniversary points to the original event; date that event, not the anniversary.\n\nAn event the entry describes as just happening ('went to the pub') with no time reference happened on the written date. This doesn't apply to events mentioned only as a reference point.\n\n## Fields\n\n- `start_date` / `end_date`: incomplete dates allowed as strings — `YYYY`, `YYYY-MM`, or `YYYY-MM-DD`. Match the precision the text supports; do not invent a day or month.\n- `end_date` is null only when status is `ongoing`.\n- `start_date` and `end_date` give the period the event falls within.\n- `status`: one of `occurred`, `planned`, `ongoing`. Events can be:\n  - in the past and already complete [occurred]\n  - in the past and still ongoing [ongoing]\n  - in the future and not yet happened [planned]\n- `summary`: one short sentence describing what happened or will happen.\n\n# Entry\n\nWritten on: {{written_on}}\n\n{{body}}\n\n# Output format\n\nReturn a single JSON object only — no markdown fences, no commentary.\n\nShape:\n\n{\n  \"events\": [\n    {\n      \"start_date\": \"2026-05-03\",\n      \"end_date\": \"2026-05-03\",\n      \"status\": \"occurred\",\n      \"summary\": \"went golfing\"\n    },\n    {\n      \"start_date\": \"2024-07\",\n      \"end_date\": null,\n      \"status\": \"ongoing\",\n      \"summary\": \"began ketogenic diet\"\n    },\n    {\n      \"start_date\": \"2026-01\",\n      \"end_date\": \"2026-02\",\n      \"status\": \"occurred\",\n      \"summary\": \"sorted out my taxes\"\n    },\n    {\n      \"start_date\": \"2027-09\",\n      \"end_date\": \"2027-09\",\n      \"status\": \"planned\",\n      \"summary\": \"moving to a new flat\"\n    }\n  ]\n}\n"
+  },
+  "fixture": {
+    "id": "entry_001",
+    "path": "spec/fixtures/evals/entry_001.yml",
+    "sha256": "da56db3c057fa63e3f93e5a1ce6ba374390419adc4846db41ecf7c8d16463735",
+    "text": "# Synthetic entry plus the events a correct extraction should return.\n# Invented life only: no real people, places or events from private writing.\n#\n# Labelling rules (expected events follow these):\n#\n# What counts\n# - Include past events mentioned in passing or as a reference point.\n#   Hedged recall (\"maybe\", \"about\", \"I think\") still counts.\n# - An ongoing undertaking with a stated or implied start (job, business,\n#   project) is an event; a life phase or era is not, unless the text names\n#   a concrete event inside it.\n# - Exclude pseudo-events (\"I miss travelling\"), hypotheticals, regrets and\n#   counterfactuals (\"if I'd…\", \"I wish…\").\n# - Exclude other people's events unless the user took part or it's a major\n#   event in their own life (e.g. a family death).\n# - Omit a reference-point event if no date can be inferred, even to the year.\n#\n# Dates\n# - Dates are periods: start_date / end_date, as strings YYYY | YYYY-MM | YYYY-MM-DD.\n#   start_date and end_date give the period the event falls within.\n# - Match the precision the text supports; don't invent a day or month.\n# - If the whole event falls within a single date at that precision,\n#   start_date and end_date are the same.\n# - end_date is null only when status is ongoing.\n# - \"X ago\" / \"for X\": subtract from written_on and keep the unit's precision\n#   (months give YYYY-MM, years give YYYY).\n# - If a relative reference could fall in either of two months (or years),\n#   start_date is the earlier and end_date the later, at that precision.\n#   Hedged amounts (\"maybe 7 years\") keep the unit's precision; don't add detail.\n# - An anniversary dates the original event, not the anniversary.\n# - An event the entry describes as just happening, with no time reference,\n#   happened on written_on.\n#\n# Fields\n# - status: occurred | planned | ongoing\n# - summary: free text, not scored.\n\nid: entry_001\nwritten_on: 2026-11-27\nsource: journal\n\nbody: |\n  Went to my local pub to meet with some friends I've not seen for a long time (maybe 7 years?)\n  we last were together during the trip to Budapest. I miss travelling and seeing friends.\n  we had a good time but i felt like we've drifted apart. one has kids, the other has completely changed\n  their career. they seem happier for it but it sounds like a dificult life for both of them. maybe If I'd stuck with\n  my dream of being a vet and gone to medical school instead caring for mum things woud have been different.\n  its the aniversary of her death next week. can't believe its been 3 years already...\n  I've got the trip to rome with my husband to look forward to at least. June 2027 can't come soon enough.\n  The business thing with Sam has been going about 18 months now. Still ticking over but it's starting to feel tiring.\n\nexpected:\n  events:\n    - summary: \"Met old friends at the local pub\"\n      start_date: 2026-11-27\n      end_date: 2026-11-27\n      status: occurred\n    - summary: \"Trip to Budapest with friends\"\n      start_date: \"2019\"\n      end_date: \"2019\"\n      status: occurred\n    - summary: \"Mum passed away\"\n      start_date: \"2023-11\"\n      end_date: \"2023-12\"\n      status: occurred\n    - summary: \"Trip to Rome with husband\"\n      start_date: \"2027-06\"\n      end_date: \"2027-06\"\n      status: planned\n    - summary: \"Business collaboration with Sam, about 18 months in and feeling tiring\"\n      start_date: \"2025-05\"\n      end_date: null\n      status: ongoing\n"
+  },
+  "scorer_sha256": "2b752fe369d912599fd45079c1db8fb71151716e02126135c3793849e81595b2",
+  "thinking": "Let me carefully read the journal entry and extract events.\n\nEntry date: 2026-11-27\n\nLet me go through the text:\n\n1. \"Went to my local pub to meet with some friends I've not seen for a long time (maybe 7 years?)\"\n- This is an event happening on the written date (2026-11-27). It's a pub meeting with friends.\n- \"maybe 7 years\" - this is hedged recall about when they last saw these friends. But the event itself is the pub meeting on 2026-11-27.\n\n2. \"we last were together during the trip to Budapest\"\n- This is a past event mentioned as a reference point. The trip to Budapest was about 7 years ago (maybe). 7 years from 2026 would be 2019. But it's hedged with \"maybe 7 years?\" - so it's approximate. Since it's \"maybe 7 years\", I can infer approximately 2019. But the precision is just a year. Let me think - \"maybe 7 years\" from 2026-11-27 gives approximately 2019. Since it's hedged and only to the year, I'll use 2019.\n- Actually, wait. The instruction says \"If no date can be inferred for a passing mention, even to the year, omit it.\" But here we can infer to the year (2019) from \"maybe 7 years\". So I'll include it with start_date \"2019\" and end_date \"2019\".\n\n3. \"I miss travelling and seeing friends.\"\n- This is a pseudo-event (\"I miss...\"). Do not include.\n\n4. \"we had a good time but i felt like we've drifted apart. one has kids, the other has completely changed their career.\"\n- These are observations, not concrete events. Skip.\n\n5. \"maybe If I'd stuck with my dream of being a vet and gone to medical school instead caring for mum things woud have been different.\"\n- This is a counterfactual/hypothetical. Do not include.\n\n6. \"its the aniversary of her death next week. can't believe its been 3 years already...\"\n- The anniversary is next week from 2026-11-27, so around 2026-12-04 (next week). But the anniversary points to the original event - mum's death. \"3 years already\" from 2026 means the death was in 2023. So the event is mum's death in 2023.\n- Wait, \"its the anniversary of her death next week\" - the anniversary is next week. \"can't believe its been 3 years already\" - so 3 years ago was the death. 2026 - 3 = 2023. The death was in 2023.\n- This is a major event in their own life (family death). Include it.\n- Start date: 2023, end date: 2023 (we only know the year).\n\n7. \"I've got the trip to rome with my husband to look forward to at least. June 2027 can't come soon enough.\"\n- Planned trip to Rome with husband in June 2027.\n- Start: 2027-06, end: 2027-06, status: planned.\n\n8. \"The business thing with Sam has been going about 18 months now. Still ticking over but it's starting to feel tiring.\"\n- Business with Sam, ongoing for about 18 months. From 2026-11-27, 18 months back is approximately 2025-05.\n- \"about 18 months\" - this is hedged. 18 months from 2026-11 would be 2025-05. Since it's \"about\", I'll use 2025-05 as start.\n- Status: ongoing (still ticking over).\n- End date: null (ongoing).\n\nNow let me also reconsider the pub meeting. \"Went to my local pub to meet with some friends\" - this is an event on the written date. Start: 2026-11-27, end: 2026-11-27, status: occurred.\n\nLet me also reconsider the Budapest trip. \"we last were together during the trip to Budapest\" - this is a reference point. \"maybe 7 years\" - hedged. 7 years from 2026 is 2019. Since it's \"maybe\", it's approximate but we can infer to the year. I'll include it as 2019.\n\nWait, let me reconsider. The instruction says \"Hedged recall ('maybe', 'about', 'I think') is still an event.\" So the Budapest trip is still an event even though it's hedged. And \"maybe 7 years\" gives us approximately 2019. I'll use \"2019\" for both start and end.\n\nLet me also check: \"one has kids, the other has completely changed their career\" - these are observations about friends' lives, not the user's events. Skip.\n\n\"they seem happier for it but it sounds like a dificult life for both of them\" - observations, not events. Skip.\n\nLet me finalize:\n\n1. Pub meeting with friends - 2026-11-27, occurred\n2. Trip to Budapest with friends - 2019, occurred (hedged, \"maybe 7 years\")\n3. Mum's death - 2023, occurred (3 years ago, major family event)\n4. Trip to Rome with husband - 2027-06, planned\n5. Business with Sam - started ~2025-05, ongoing\n\nWait, for the business: \"about 18 months now\" from 2026-11-27. 18 months before November 2026 is May 2025. Since it's \"about\", I'll use 2025-05. Status is ongoing since \"still ticking over\".\n\nLet me double-check the mum's death date. \"its the aniversary of her death next week. can't believe its been 3 years already...\" The entry is 2026-11-27. \"Next week\" would be around 2026-12-04. \"3 years\" - so the death was 3 years before the anniversary, which would be around December 2023. But we only know \"3 years\" - that gives us 2023. I'll use 2023 for both start and end since we don't have month precision.\n\nActually, wait. The anniversary is \"next week\" from 2026-11-27, so around early December 2026. \"3 years\" before that would be early December 2023. But the text only says \"3 years\" - that's year precision. So 2023 is appropriate.\n\nHmm, but actually \"next week\" gives us a month (December 2026 for the anniversary), and \"3 years\" before that would be December 2023. But the text says \"3 years\" not \"3 years and X months\". I think the precision supported is just the year 2023. Let me keep it as 2023.\n\nActually, re-reading: \"its the aniversary of her death next week. can't believe its been 3 years already...\" - The \"3 years\" refers to the time since the death. The anniversary is next week (around Dec 2026). 3 years before Dec 2026 is Dec 2023. But the text only gives \"3 years\" precision. I'll use 2023.\n\nLet me format the output.",
+  "raw_output": "{\n  \"events\": [\n    {\n      \"start_date\": \"2026-11-27\",\n      \"end_date\": \"2026-11-27\",\n      \"status\": \"occurred\",\n      \"summary\": \"Went to the local pub to meet friends not seen in about 7 years\"\n    },\n    {\n      \"start_date\": \"2019\",\n      \"end_date\": \"2019\",\n      \"status\": \"occurred\",\n      \"summary\": \"Trip to Budapest with friends, the last time they were all together\"\n    },\n    {\n      \"start_date\": \"2023\",\n      \"end_date\": \"2023\",\n      \"status\": \"occurred\",\n      \"summary\": \"Mum's death, three years ago\"\n    },\n    {\n      \"start_date\": \"2027-06\",\n      \"end_date\": \"2027-06\",\n      \"status\": \"planned\",\n      \"summary\": \"Trip to Rome with husband\"\n    },\n    {\n      \"start_date\": \"2025-05\",\n      \"end_date\": null,\n      \"status\": \"ongoing\",\n      \"summary\": \"Business venture with Sam, running for about 18 months\"\n    }\n  ]\n}",
+  "recovered_events": [
+    {
+      "start_date": "2026-11-27",
+      "end_date": "2026-11-27",
+      "status": "occurred",
+      "summary": "Went to the local pub to meet friends not seen in about 7 years"
+    },
+    {
+      "start_date": "2019",
+      "end_date": "2019",
+      "status": "occurred",
+      "summary": "Trip to Budapest with friends, the last time they were all together"
+    },
+    {
+      "start_date": "2023",
+      "end_date": "2023",
+      "status": "occurred",
+      "summary": "Mum's death, three years ago"
+    },
+    {
+      "start_date": "2027-06",
+      "end_date": "2027-06",
+      "status": "planned",
+      "summary": "Trip to Rome with husband"
+    },
+    {
+      "start_date": "2025-05",
+      "end_date": null,
+      "status": "ongoing",
+      "summary": "Business venture with Sam, running for about 18 months"
+    }
+  ],
+  "scores": {
+    "tp": 4,
+    "fp": 1,
+    "fn": 1,
+    "precision": 0.8,
+    "recall": 0.8,
+    "f1": 0.8000000000000002,
+    "fence_count": 0,
+    "parsed": true
+  },
+  "false_positives": [
+    {
+      "start_date": "2023",
+      "end_date": "2023",
+      "status": "occurred",
+      "summary": "Mum's death, three years ago"
+    }
+  ],
+  "false_negatives": [
+    {
+      "summary": "Mum passed away",
+      "start_date": "2023-11",
+      "end_date": "2023-12",
+      "status": "occurred"
+    }
+  ]
+}

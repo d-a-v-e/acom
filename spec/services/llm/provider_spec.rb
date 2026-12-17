@@ -9,7 +9,7 @@ RSpec.describe Llm::Provider do
       allow(provider).to receive(:post_json) do |uri, payload|
         expect(uri.to_s).to eq("http://127.0.0.1:11434/api/generate")
         expect(payload).to eq(
-          model: "qwen2.5:14b",
+          model: "qwen3.8:27b",
           prompt: "hello",
           stream: false,
           options: { temperature: 0.2, seed: 1 }
@@ -18,6 +18,17 @@ RSpec.describe Llm::Provider do
       end
 
       expect(provider.complete(prompt: "hello")).to eq('{"events":[]}')
+      expect(provider.thinking).to be_nil
+    end
+
+    it "keeps thinking off the returned text" do
+      provider = described_class.new
+      allow(provider).to receive(:post_json).and_return(
+        [ 200, { "response" => '{"events":[]}', "thinking" => "subtract three years", "done" => true }.to_json ]
+      )
+
+      expect(provider.complete(prompt: "hello")).to eq('{"events":[]}')
+      expect(provider.thinking).to eq("subtract three years")
     end
 
     it "sends an overridden temperature" do

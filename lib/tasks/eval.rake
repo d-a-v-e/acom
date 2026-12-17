@@ -9,10 +9,15 @@ namespace :eval do
     abort "Fixture not found: #{path}" unless path.exist?
 
     data = YAML.safe_load_file(path, permitted_classes: [ Date ], aliases: true)
-    raw = Extraction::Events.new.call(written_on: data.fetch("written_on"), body: data.fetch("body"))
+    provider = Llm::Provider.new
+    raw = Extraction::Events.new(provider: provider).call(written_on: data.fetch("written_on"), body: data.fetch("body"))
     parsed = Eval::Prediction.parse(raw)
     result = Eval::Scorer.call(expected: data.fetch("expected").fetch("events"), raw: raw)
 
+    if provider.thinking.present?
+      puts "thinking:"
+      puts provider.thinking
+    end
     puts "raw:"
     puts raw
     puts "recovered:"
@@ -23,7 +28,6 @@ namespace :eval do
     puts "f1=#{result.f1.nil? ? "blank" : result.f1}"
     puts "fence_counter=#{result.fence_counter}"
 
-    provider = Llm::Provider.new
     git_sha, git_dirty = Dir.chdir(Rails.root) do
       sha = `git rev-parse HEAD`.strip
       dirty = !`git status --porcelain`.empty?
@@ -42,7 +46,8 @@ namespace :eval do
       fixture_path: path,
       raw_output: raw,
       recovered_events: parsed.events,
-      result: result
+      result: result,
+      thinking: provider.thinking
     )
   end
 end

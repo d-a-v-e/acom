@@ -36,15 +36,19 @@ If the whole event falls within a single date at the precision the text gives (a
 
 For 'X ago' or 'for X', subtract from the written date and keep the precision of the unit: months give YYYY-MM, years give YYYY. For example, with an entry date of 2026-03-10 and a text of "2 years ago", the start date should be 2024 and the end date should be 2024. If open-ended, for example, written on 2025-09-10, "going for about 6 months" → start 2025-03, end null, status ongoing.
 
-If a relative reference could fall in either of two months (or years), use the earlier of the two for start_date and the later for end_date.
+If the text gives both a year count and a month cue for the same event, use the month cue. "2 years ago" alone is YYYY. "2 years ago" plus "the weekend" or "last week" or a named month is not.
 
-An anniversary points to the original event; date that event, not the anniversary.
+An anniversary points to the original event. Date that event, and give it the same month or multi-month span as the anniversary, shifted back by the stated amount of time.
+
+Next week is a span of days relative to the written date, unless the user is explicit, for example "I have exactly 2 weeks left" or "I have exactly 1 week to go".
+
+If a span sits between two months, use the earlier month for start_date and the later month for end_date.
 
 An event the entry describes as just happening ('went to the pub') with no time reference happened on the written date. This doesn't apply to events mentioned only as a reference point.
 
 ## Fields
 
-- `start_date` / `end_date`: incomplete dates allowed as strings — `YYYY`, `YYYY-MM`, or `YYYY-MM-DD`. Match the precision the text supports; do not invent a day or month.
+- `start_date` / `end_date`: incomplete dates allowed as strings — `YYYY`, `YYYY-MM`, or `YYYY-MM-DD`. Match the precision the text supports.
 - `end_date` is null only when status is `ongoing`.
 - `start_date` and `end_date` give the period the event falls within.
 - `status`: one of `occurred`, `planned`, `ongoing`. Events can be:
@@ -55,7 +59,8 @@ An event the entry describes as just happening ('went to the pub') with no time 
 
 # Entry
 
-Written on: {{written_on}}
+Written on: {{written_on}} ({{written_on_weekday}})
+Next week from that date is {{next_week_start}} to {{next_week_end}} (Monday to Sunday).
 
 {{body}}
 

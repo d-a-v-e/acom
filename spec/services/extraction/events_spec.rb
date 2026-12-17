@@ -12,7 +12,13 @@ RSpec.describe Extraction::Events do
       expect(provider).to receive(:complete) do |prompt:|
         expect(prompt).to include(written_on)
         expect(prompt).to include(body)
+        expect(prompt).to include("Friday")
+        expect(prompt).to include("2026-11-30")
+        expect(prompt).to include("2026-12-06")
         expect(prompt).not_to include("{{written_on}}")
+        expect(prompt).not_to include("{{written_on_weekday}}")
+        expect(prompt).not_to include("{{next_week_start}}")
+        expect(prompt).not_to include("{{next_week_end}}")
         expect(prompt).not_to include("{{body}}")
         '{"events":[]}'
       end

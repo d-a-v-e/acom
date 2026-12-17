@@ -26,7 +26,8 @@ RSpec.describe EvalRunLog do
         fixture_path: fixture_path,
         raw_output: "raw model text",
         recovered_events: [ { "summary" => "kept" } ],
-        result: score_result
+        result: score_result,
+        thinking: "subtract three years"
       )
 
       run_id = "20261214T113500Z-a042679"
@@ -48,7 +49,9 @@ RSpec.describe EvalRunLog do
       expect(row.fetch("scorer_hash")).to eq(scorer_hash)
       expect(row.fetch("run_id")).to eq(snapshot_path.basename(".json").to_s)
       expect(payload.dig("scores", "f1")).to eq(2 * 0.4 * 0.4 / 0.8)
+      expect(payload.fetch("thinking")).to eq("subtract three years")
       expect(row.fetch("f1")).to eq("0.4")
+      expect(row).not_to have_key("thinking")
 
       failures = File.read(log_root.join("failures.csv"))
       expect(failures.lines.drop(1)).to all(end_with(",\n"))

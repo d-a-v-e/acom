@@ -17,7 +17,7 @@ class EvalRunLog
     @root = root
   end
 
-  def record(at:, git_sha:, git_dirty:, model:, temperature:, seed:, prompt_path:, fixture_id:, fixture_path:, raw_output:, recovered_events:, result:)
+  def record(at:, git_sha:, git_dirty:, model:, temperature:, seed:, prompt_path:, fixture_id:, fixture_path:, raw_output:, recovered_events:, result:, thinking: nil)
     payload = snapshot(
       at: at,
       git_sha: git_sha,
@@ -30,7 +30,8 @@ class EvalRunLog
       fixture_path: fixture_path,
       raw_output: raw_output,
       recovered_events: recovered_events,
-      result: result
+      result: result,
+      thinking: thinking
     )
     write_snapshot(payload)
     append_rows(runs_path, RUN_HEADERS, [ csv_row(payload) ])
@@ -58,7 +59,7 @@ class EvalRunLog
 
   private
 
-  def snapshot(at:, git_sha:, git_dirty:, model:, temperature:, seed:, prompt_path:, fixture_id:, fixture_path:, raw_output:, recovered_events:, result:)
+  def snapshot(at:, git_sha:, git_dirty:, model:, temperature:, seed:, prompt_path:, fixture_id:, fixture_path:, raw_output:, recovered_events:, result:, thinking:)
     moment = at.utc
     run_id = "#{moment.strftime("%Y%m%dT%H%M%SZ")}-#{git_sha[0, 7]}"
     prompt = file_record(prompt_path)
@@ -79,6 +80,7 @@ class EvalRunLog
         "text" => fixture.fetch("text")
       },
       "scorer_sha256" => scorer_sha256,
+      "thinking" => thinking,
       "raw_output" => raw_output,
       "recovered_events" => recovered_events,
       "scores" => scores(result),
