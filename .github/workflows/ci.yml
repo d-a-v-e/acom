@@ -95,7 +95,9 @@ jobs:
         with:
           bundler-cache: true
 
-      # Load the schema once the first migration lands.
+      - name: Load schema
+        run: bundle exec rails db:schema:load
+
       - name: Run specs
         run: bundle exec rspec
 

@@ -1,0 +1,33 @@
+databases:
+  - name: acom-db
+    plan: 0.1c-256mb
+    region: frankfurt
+    postgresMajorVersion: "18"
+
+services:
+  - type: web
+    name: acom
+    runtime: ruby
+    plan: starter
+    region: frankfurt
+    buildCommand: ./bin/render-build.sh
+    preDeployCommand: bundle exec rails db:prepare
+    startCommand: bundle exec puma -C config/puma.rb
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: acom-db
+          property: connectionString
+      - key: RAILS_MASTER_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ACOM_BASIC_AUTH_USER
+        sync: false
+      - key: ACOM_BASIC_AUTH_PASSWORD
+        sync: false
+      - key: RAILS_ENV
+        value: production
+      - key: WEB_CONCURRENCY
+        value: "1"

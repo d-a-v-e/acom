@@ -1,10 +1,92 @@
-/*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
- */
+:root {
+  color-scheme: light;
+  --text: #1b1b1b;
+  --muted: #5c5c5c;
+  --line: #d8d8d8;
+  --bg: #fafafa;
+  --card: #fff;
+  --accent: #1f4b3a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.45;
+}
+
+.page {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
+.page-header, .actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+h1, h2 { font-weight: 600; }
+h1 { margin-top: 0; }
+
+.guidance, .draft-form, .draft-list, .errors {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.guidance h2 { font-size: 1.05rem; margin-bottom: 0.4rem; }
+.guidance ul { padding-left: 1.2rem; }
+
+.draft-list { list-style: none; padding: 0; }
+.draft-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.draft-list li:last-child { border-bottom: 0; }
+
+label { display: block; margin: 0.75rem 0; }
+input, select, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  font: inherit;
+}
+
+.event-row {
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+button, .button, input[type="submit"] {
+  font: inherit;
+  background: var(--accent);
+  color: white;
+  border: 0;
+  padding: 0.5rem 0.8rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button.secondary, .secondary {
+  background: #ececec;
+  color: var(--text);
+}
+
+.meta, .flash { color: var(--muted); }
+.flash.alert, .errors { color: #8a1c1c; }
+
+@media (max-width: 40rem) {
+  .draft-list li { flex-direction: column; gap: 0.2rem; }
+}
