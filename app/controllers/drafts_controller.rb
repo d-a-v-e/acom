@@ -42,10 +42,10 @@ class DraftsController < ApplicationController
     end
 
     @draft.body = DraftBody.new.call(written_on: @draft.written_on, events: @draft.events)
-    render(@draft.persisted? ? :edit : :new)
+    render_generate
   rescue Llm::Claude::Error => e
     flash.now[:alert] = e.message
-    render(@draft.persisted? ? :edit : :new, status: :unprocessable_entity)
+    render_generate status: :unprocessable_entity
   end
 
   private
@@ -70,5 +70,13 @@ class DraftsController < ApplicationController
 
   def blank_event
     { "summary" => "", "start_date" => "", "end_date" => "", "status" => "occurred" }
+  end
+
+  # Turbo ignores a 200 HTML response to a form POST, so replace the form in place.
+  def render_generate(status: :ok)
+    respond_to do |format|
+      format.turbo_stream { render :generate, status: status }
+      format.html { render(@draft.persisted? ? :edit : :new, status: status) }
+    end
   end
 end

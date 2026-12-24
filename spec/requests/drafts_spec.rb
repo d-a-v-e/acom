@@ -67,4 +67,18 @@ RSpec.describe "Drafts", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Generated journal text.")
   end
+
+  it "replaces the form when Turbo asks for a stream" do
+    allow(DraftBody).to receive(:available?).and_return(true)
+    allow(DraftBody).to receive(:new).and_return(instance_double(DraftBody, call: "Generated journal text."))
+
+    post generate_drafts_path,
+         params: valid_params,
+         headers: auth_headers.merge("Accept" => "text/vnd.turbo-stream.html")
+
+    expect(response).to have_http_status(:ok)
+    expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+    expect(response.body).to include("Generated journal text.")
+    expect(response.body).to include("draft_form")
+  end
 end
