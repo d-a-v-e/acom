@@ -1,0 +1,25 @@
+<% content_for :title, "Set B drafts" %>
+
+<main class="page">
+  <header class="page-header">
+    <h1>Set B drafts</h1>
+    <%= link_to "New entry", new_draft_path, class: "button" %>
+  </header>
+
+  <% if notice.present? %>
+    <p class="flash"><%= notice %></p>
+  <% end %>
+
+  <% if @drafts.empty? %>
+    <p>No entries yet.</p>
+  <% else %>
+    <ul class="draft-list">
+      <% @drafts.each do |draft| %>
+        <li>
+          <%= link_to draft_heading(draft), edit_draft_path(draft) %>
+          <span class="meta"><%= draft.events.size %> events · <%= draft.updated_at.strftime("%-d %b %H:%M") %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</main>

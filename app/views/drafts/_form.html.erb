@@ -1,0 +1,57 @@
+<% if draft.errors.any? %>
+  <div class="errors">
+    <p>Could not save:</p>
+    <ul>
+      <% draft.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<% if flash[:alert].present? %>
+  <p class="flash alert"><%= flash[:alert] %></p>
+<% end %>
+
+<%= form_with model: draft, class: "draft-form", id: "draft_form" do |form| %>
+  <label>
+    Your name (the person filling this in)
+    <%= form.text_field :submitter_name, required: true, autocomplete: "name" %>
+  </label>
+
+  <label>
+    Written on
+    <%= form.date_field :written_on, required: true %>
+  </label>
+
+  <fieldset data-controller="events">
+    <legend>Events</legend>
+    <div data-events-target="list">
+      <% draft.events.each_with_index do |event, index| %>
+        <%= render "event_fields", event: event, index: index %>
+      <% end %>
+    </div>
+    <template data-events-target="template">
+      <%= render "event_fields", event: { "summary" => "", "start_date" => "", "end_date" => "", "status" => "occurred" }, index: "NEW_INDEX" %>
+    </template>
+    <button type="button" class="secondary" data-action="events#add">Add event</button>
+  </fieldset>
+
+  <label>
+    Journal body
+    <%= form.text_area :body, rows: 12 %>
+  </label>
+
+  <div class="actions">
+    <% if DraftBody.available? %>
+      <%= form.button "Generate body",
+            formaction: draft.persisted? ? generate_draft_path(draft) : generate_drafts_path,
+            formmethod: "post",
+            class: "secondary" %>
+    <% else %>
+      <p class="meta">Generate body is off until the prompt and Claude key are in place.</p>
+    <% end %>
+    <%= form.submit "Save entry" %>
+    <%= link_to "Back", drafts_path %>
+  </div>
+<% end %>

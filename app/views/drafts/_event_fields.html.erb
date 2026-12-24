@@ -1,0 +1,23 @@
+<div class="event-row" data-events-target="row" data-index="<%= index %>">
+  <label>
+    Summary
+    <input type="text" name="draft[events][][summary]" value="<%= event["summary"] %>">
+  </label>
+  <label>
+    Start
+    <input type="text" name="draft[events][][start_date]" value="<%= event["start_date"] %>" placeholder="YYYY-MM-DD" inputmode="numeric">
+  </label>
+  <label>
+    End
+    <input type="text" name="draft[events][][end_date]" value="<%= event["end_date"] %>" placeholder="blank if ongoing" inputmode="numeric">
+  </label>
+  <label>
+    Status
+    <select name="draft[events][][status]">
+      <% Draft::STATUSES.each do |status| %>
+        <option value="<%= status %>" <%= "selected" if event["status"] == status %>><%= status %></option>
+      <% end %>
+    </select>
+  </label>
+  <button type="button" class="secondary" data-action="events#remove">Remove</button>
+</div>
