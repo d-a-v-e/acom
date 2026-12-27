@@ -25,17 +25,47 @@ RSpec.describe "Drafts", type: :request do
   around do |example|
     previous_user = ENV["ACOM_BASIC_AUTH_USER"]
     previous_password = ENV["ACOM_BASIC_AUTH_PASSWORD"]
+    previous_author = ENV["ACOM_AUTHOR_NAME"]
     ENV["ACOM_BASIC_AUTH_USER"] = "family"
     ENV["ACOM_BASIC_AUTH_PASSWORD"] = "secret"
+    ENV["ACOM_AUTHOR_NAME"] = "David"
     example.run
   ensure
     ENV["ACOM_BASIC_AUTH_USER"] = previous_user
     ENV["ACOM_BASIC_AUTH_PASSWORD"] = previous_password
+    ENV["ACOM_AUTHOR_NAME"] = previous_author
   end
 
   it "requires basic auth" do
     get drafts_path
     expect(response).to have_http_status(:unauthorized)
+  end
+
+  it "requires basic auth to export drafts" do
+    get export_drafts_path
+    expect(response).to have_http_status(:unauthorized)
+  end
+
+  it "exports drafts with a body and omits submitter names" do
+    david = Draft.create!(valid_params[:draft].merge(submitter_name: "David"))
+    other = Draft.create!(valid_params[:draft].merge(submitter_name: "Sam", body: "Saw an old friend."))
+    blank = Draft.create!(valid_params[:draft].merge(submitter_name: "Sam", body: nil))
+
+    get export_drafts_path, headers: auth_headers
+
+    expect(response).to have_http_status(:ok)
+    expect(response.media_type).to eq("text/yaml")
+    expect(response.body).not_to include("submitter_name")
+    expect(response.body).not_to include("David")
+    expect(response.body).not_to include("Sam")
+    expect(response.headers["X-Skipped-Draft-Ids"]).to eq(blank.id.to_s)
+
+    entries = YAML.safe_load(response.body, permitted_classes: [ Date ], aliases: true)
+    expect(entries.map { |entry| entry["id"] }).to eq([ "draft_#{david.id}", "draft_#{other.id}" ])
+    expect(entries.first["origin"]).to eq("david")
+    expect(entries.second["origin"]).to eq("other")
+    expect(entries.first["body"]).to eq("Went to the pub.")
+    expect(entries.first.dig("expected", "events").first["summary"]).to eq("Went to the pub")
   end
 
   it "saves a submitted draft" do

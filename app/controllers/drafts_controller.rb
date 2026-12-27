@@ -9,6 +9,14 @@ class DraftsController < ApplicationController
     @drafts = Draft.order(updated_at: :desc)
   end
 
+  def export
+    result = DraftExport.new.call
+    response.set_header("X-Skipped-Draft-Ids", result.fetch(:skipped_ids).join(","))
+    render plain: YAML.dump(result.fetch(:entries)), content_type: "text/yaml"
+  rescue DraftExport::Error => e
+    render plain: e.message, status: :service_unavailable
+  end
+
   def new
     @draft = Draft.new(events: [ blank_event, blank_event, blank_event ])
   end
