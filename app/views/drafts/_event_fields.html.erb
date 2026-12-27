@@ -9,13 +9,13 @@
   </label>
   <label>
     End
-    <input type="text" name="draft[events][][end_date]" value="<%= event["end_date"] %>" placeholder="blank if ongoing" inputmode="numeric">
+    <input type="text" name="draft[events][][end_date]" value="<%= event["end_date"] %>" placeholder="blank if still going" inputmode="numeric">
   </label>
   <label>
     Status
     <select name="draft[events][][status]">
       <% Draft::STATUSES.each do |status| %>
-        <option value="<%= status %>" <%= "selected" if event["status"] == status %>><%= status %></option>
+        <option value="<%= status %>" <%= "selected" if event["status"] == status %>><%= status_label(status) %></option>
       <% end %>
     </select>
   </label>

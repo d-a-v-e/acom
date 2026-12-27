@@ -1,36 +1,36 @@
 <section class="guidance">
-  <h2>Why David is asking</h2>
-  <p>He is building a program that reads a journal entry and pulls out the dated events. He needs invented examples, each with the correct list of events, so he can check how often the program gets them right.</p>
+  <h2>Why I'm asking</h2>
+  <p>I'm building a program that reads a journal entry and pulls out the dated events. I need invented examples, each with the correct list of events, so I can check how often the program gets them right.</p>
 
   <h2>What to do</h2>
-  <p>Invent a short journal entry and the dated events a careful reader should extract from it. Use invented people, places and events only. Do not use real private writing, yours or anyone else's.</p>
-  <p>Fill in the events first. You can then generate a draft journal body and edit it so the text supports those dates and does not add extra events.</p>
+  <p>Invent a short journal entry and the dated events a careful reader should pick out of it. Use invented people, places and events only. Please don't use real private writing, yours or anyone else's.</p>
+  <p>Fill in the events first. You can then generate a draft journal body and edit it so the text supports those dates and doesn't add extra events.</p>
   <p>Anyone with the password can see and edit every entry.</p>
 
   <h2>What counts</h2>
   <ul>
-    <li>Include past events mentioned in passing or as a reference point. Hedged recall ("maybe", "about", "I think") still counts.</li>
-    <li>An ongoing undertaking with a stated or implied start (job, business, project) is an event; a life phase or era is not, unless the text names a concrete event inside it.</li>
-    <li>Exclude pseudo-events ("I miss travelling"), hypotheticals, regrets and counterfactuals ("if I'd…", "I wish…").</li>
-    <li>Exclude other people's events unless the writer took part or it's a major event in their own life (e.g. a family death).</li>
-    <li>Omit a reference-point event if no date can be inferred, even to the year.</li>
+    <li>Include past events mentioned in passing. "Maybe", "about" and "I think" still count.</li>
+    <li>A job, project or other undertaking with a start is an event. A vague life phase is not, unless the entry names something concrete inside it.</li>
+    <li>Leave out wishes, hypotheticals and regrets.</li>
+    <li>Leave out other people's events unless the writer took part, or it's a major event in their own life, such as a family death.</li>
+    <li>If you can't date it even to the year, leave it out.</li>
   </ul>
 
   <h2>Dates</h2>
   <ul>
-    <li>Dates are periods: start_date / end_date, as strings YYYY, YYYY-MM or YYYY-MM-DD. start_date and end_date give the period the event falls within.</li>
-    <li>Match the precision the text supports; don't invent a day or month.</li>
-    <li>If the whole event falls within a single date at that precision, start_date and end_date are the same.</li>
-    <li>end_date is blank only when status is ongoing.</li>
-    <li>"X ago" / "for X": subtract from written_on and keep the unit's precision (months give YYYY-MM, years give YYYY).</li>
-    <li>If a relative reference could fall in either of two months (or years), start_date is the earlier and end_date the later, at that precision. Hedged amounts ("maybe 7 years") keep the unit's precision; don't add detail.</li>
-    <li>An anniversary dates the original event, not the anniversary.</li>
-    <li>An event the entry describes as just happening, with no time reference, happened on written_on.</li>
+    <li>Write a year (2024), a month (2024-03), or a day (2024-03-15). Use only as much detail as the entry supports.</li>
+    <li>If it all falls in one year, month or day, use the same date for start and end.</li>
+    <li>Leave the end blank only if it is still going.</li>
+    <li>"Three months ago" means count back from the written-on date, and keep that unit: months stay months, years stay years.</li>
+    <li>If a phrase could mean either of two months or years, use the earlier as the start and the later as the end.</li>
+    <li>An anniversary dates the original event, not the anniversary itself.</li>
+    <li>If the entry says something just happened and gives no other time, it happened on the written-on date.</li>
   </ul>
 
-  <h2>Fields</h2>
+  <h2>Status</h2>
   <ul>
-    <li>status: occurred, planned or ongoing</li>
-    <li>summary: free text, not scored</li>
+    <li>Happened: already in the past.</li>
+    <li>Planned: hasn't happened yet, seen from the written-on date.</li>
+    <li>Still going: started and not finished.</li>
   </ul>
 </section>
