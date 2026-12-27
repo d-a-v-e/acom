@@ -13,7 +13,9 @@ Casual and off the cuff, written for nobody but the writer. Loose grammar and pu
 - Match each event's precision exactly. A month-only event gets a month ("in March", "last month"), never a day or a weekday. A year-only event gets a year.
 - Weekday names, "last weekend" and "the other day" all imply a day. Use them only for day-precision events.
 - Mix absolute dates ("in March 2024") with relative ones worked out from the written-on date ("yesterday", "last month"). A relative phrase must point to exactly the listed date.
-- A span needs both ends readable. An ongoing event with no end date must read as still going.
+- An ongoing event with no end date must read as still going.
+- If start and end differ, and the summary hedges the date, write the uncertainty. Both ends of the period still need to be recoverable.
+- If start and end differ, and the summary does not hedge, write a duration, with both ends readable.
 
 ## Status
 
