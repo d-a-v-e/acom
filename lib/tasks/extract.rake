@@ -4,7 +4,7 @@ namespace :extract do
   desc "Extract events from a synthetic fixture (default: entry_001)"
   task :events, [ :fixture_id ] => :environment do |_task, args|
     fixture_id = args[:fixture_id].presence || "entry_001"
-    path = Rails.root.join("spec/fixtures/evals/#{fixture_id}.yml")
+    path = EvalFixture.path_for(fixture_id)
 
     abort "Fixture not found: #{path}" unless path.exist?
 

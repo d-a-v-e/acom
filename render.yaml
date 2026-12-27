@@ -28,6 +28,8 @@ services:
         sync: false
       - key: ACOM_BASIC_AUTH_PASSWORD
         sync: false
+      - key: ACOM_AUTHOR_NAME
+        sync: false
       - key: RAILS_ENV
         value: production
       - key: WEB_CONCURRENCY
